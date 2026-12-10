@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Vocab Stories - Learn New Words!</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  * { -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overscroll-behavior: none; }
+  .story-text { -webkit-user-select: text; user-select: text; }
+  button, .btn { touch-action: manipulation; cursor: pointer; }
+  .word-btn { display: inline; border: none; background: #fef08a; color: #6b21a8; font-weight: bold; border-radius: 4px; padding: 1px 6px; text-decoration: underline; text-decoration-style: dotted; text-decoration-thickness: 2px; text-underline-offset: 2px; transition: background .15s; }
+  .word-btn:hover, .word-btn:active { background: #fde047; }
+  @keyframes bounce-dot { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #fff; animation: bounce-dot 1s infinite; }
+</style>
+</head>
+<body class="bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500" style="user-select:none;">
+
+<div class="mx-auto max-w-2xl px-4 py-5 pb-24">
+
+  <!-- Header -->
+  <div class="mb-5 flex items-center justify-between">
+    <a href="https://abdulahadfis-blip.github.io/car-driving-game/city-drive-3d.html" class="flex items-center gap-1 rounded-full bg-white/20 px-3 py-1.5 text-sm font-semibold text-white backdrop-blur hover:bg-white/30 btn">🚗 Car Game</a>
+    <div class="rounded-full bg-white/20 px-3 py-1.5 text-sm font-bold text-yellow-300 backdrop-blur" id="learnedBadge">📚 0 words learned</div>
+  </div>
+
+  <!-- Title -->
+  <div class="mb-6 text-center">
+    <h1 class="text-4xl font-black text-white drop-shadow-lg sm:text-5xl">Vocab Stories</h1>
+    <p class="mt-2 text-base font-medium text-white/90">Read fun stories. Tap glowing words to learn them! ✨</p>
+  </div>
+
+  <!-- Theme Picker -->
+  <div class="mb-4">
+    <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-white/80">Pick a topic</h2>
+    <div id="themePicker" class="flex flex-wrap gap-2"></div>
+  </div>
+
+  <!-- Difficulty -->
+  <div class="mb-5">
+    <h2 class="mb-2 text-sm font-bold uppercase tracking-wide text-white/80">Pick a level</h2>
+    <div id="levelPicker" class="flex gap-2"></div>
+  </div>
+
+  <!-- New Story Button -->
+  <button id="newStoryBtn" class="btn mb-5 w-full rounded-2xl bg-gradient-to-r from-yellow-400 to-orange-500 py-4 text-lg font-black text-white shadow-xl transition-all hover:scale-[1.02] active:scale-95">
+    <span id="btnLabel">📖 Give Me a Story!</span>
+  </button>
+
+  <!-- Error -->
+  <div id="errorBox" class="hidden mb-4 rounded-xl bg-red-100 border-2 border-red-300 p-4 text-center text-red-700 font-medium">😟 <span id="errorText"></span></div>
+
+  <!-- Story Card -->
+  <div id="storyCard" class="hidden rounded-3xl bg-white p-5 shadow-2xl sm:p-6">
+    <div class="mb-3 flex items-start justify-between gap-3">
+      <h3 id="storyTitle" class="text-xl font-black leading-tight text-purple-700 sm:text-2xl"></h3>
+      <button id="speakBtn" class="btn shrink-0 rounded-full px-3 py-2 text-sm font-bold bg-purple-100 text-purple-700 hover:bg-purple-200">🔊 Read</button>
+    </div>
+    <div id="storyText" class="story-text text-base leading-relaxed text-slate-700 sm:text-lg"></div>
+    <div class="mt-4 border-t-2 border-dashed border-purple-200 pt-3">
+      <button id="wordsToggle" class="btn flex w-full items-center justify-between text-sm font-bold text-purple-600">
+        <span><span id="wordsCount">5</span> new words in this story</span>
+        <span class="text-lg" id="wordsArrow">▼</span>
+      </button>
+      <div id="wordsList" class="hidden mt-3 grid gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div id="emptyState" class="rounded-3xl bg-white/15 p-8 text-center backdrop-blur">
+    <div class="mb-3 text-6xl">📚</div>
+    <p class="text-lg font-bold text-white">Pick a topic and level, then tap the yellow button!</p>
+    <p class="mt-1 text-sm text-white/80">Yellow words in the story are vocabulary words. Tap them to see what they mean!</p>
+  </div>
+
+  <!-- Footer -->
+  <p class="mt-6 text-center text-xs text-white/60">Made for Ahad 🚀 · <span id="totalStories">0</span> stories ready</p>
+</div>
+
+<!-- Word Definition Modal -->
+<div id="wordModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+  <div class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl">
+    <div class="mb-3 flex items-center justify-between">
+      <h3 id="modalWord" class="text-2xl font-black text-purple-700"></h3>
+      <button id="modalClose" class="btn flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200">✕</button>
+    </div>
+    <div class="mb-3">
+      <p class="text-xs font-bold uppercase tracking-wide text-purple-400">What it means</p>
+      <p id="modalDef" class="text-base text-slate-700"></p>
+    </div>
+    <div class="mb-4">
+      <p class="text-xs font-bold uppercase tracking-wide text-purple-400">Example</p>
+      <p id="modalExample" class="text-base italic text-slate-600"></p>
+    </div>
+    <div class="flex gap-2">
+      <button id="modalSpeak" class="btn flex-1 rounded-xl bg-purple-100 py-2.5 text-sm font-bold text-purple-700 hover:bg-purple-200">🔊 Say it</button>
+      <button id="modalGotIt" class="btn flex-1 rounded-xl bg-green-500 py-2.5 text-sm font-bold text-white hover:bg-green-600">✓ Got it!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══ Story Data (embedded) ═══
+const STORY_DATA = {"stories": [{"title": "The Brave Little Rabbit", "story": "Timmy was a **tiny** rabbit with big dreams. One sunny morning, he found a **huge** carrot that was bigger than himself! 'Wow!' Timmy said with **loud** excitement. The carrot had a map inside, leading to a **brave** adventure. Timmy was a little **scared** but decided to be **brave** anyway. He hopped through the forest, following the map. Along the way, he met a friendly squirrel who helped him. Together, they solved puzzles and crossed a wobbly bridge. At the end of the map was a beautiful garden with the biggest, tastiest carrot Timmy had ever seen! He learned that being brave and having friends makes even the scariest adventures fun.", "words": [{"word": "tiny", "definition": "very small in size", "example": "The bug was tiny."}, {"word": "huge", "definition": "very big in size", "example": "The elephant was huge."}, {"word": "loud", "definition": "making a lot of noise", "example": "The alarm was loud."}, {"word": "brave", "definition": "not afraid to do scary things", "example": "She was brave to climb the tree."}, {"word": "scared", "definition": "feeling afraid or frightened", "example": "The kitten was scared of the thunder."}], "theme": "adventure", "difficulty": "easy"}, {"title": "The Brave Little Explorer", "story": "Lily was a **tiny** girl who loved adventures. One sunny morning, she put on her explorer hat and set off to the big forest. She saw a **huge** tree with branches that touched the clouds. Lily felt **brave** as she climbed up the tree. At the top, she discovered a **quick** squirrel who was collecting acorns. The squirrel gave Lily a shiny acorn. Lily was so **happy**! She thanked the squirrel and skipped back home, telling her family about her exciting adventure.", "words": [{"word": "tiny", "definition": "very small in size", "example": "The tiny bug crawled on the leaf."}, {"word": "huge", "definition": "very big in size", "example": "The dinosaur was huge!"}, {"word": "brave", "definition": "not afraid to try new things", "example": "The brave knight faced the dragon."}, {"word": "quick", "definition": "moving or happening fast", "example": "The rabbit made a quick jump."}, {"word": "happy", "definition": "feeling good or joyful", "example": "I am happy to see you!"}], "theme": "adventure", "difficulty": "easy"}, {"title": "The Happy Little Elephant", "story": "Lila was a **happy** elephant who loved to play with her friends in the jungle. One sunny morning, she saw a **tiny** mouse being chased by a big bird. Lila used her **huge** ears to flap and scare the bird away. The mouse was so **grateful** that he invited Lila to tea. Lila was **brave** enough to climb the tallest tree to pick some juicy mangoes for their snack. Everyone cheered for the kind elephant who helped a friend in need.", "words": [{"word": "happy", "definition": "feeling joy or contentment", "example": "She was happy to see her friends."}, {"word": "tiny", "definition": "very small in size", "example": "The tiny mouse hid in the grass."}, {"word": "huge", "definition": "very large in size", "example": "The elephant had huge ears."}, {"word": "grateful", "definition": "thankful for something good", "example": "He was grateful for the help."}, {"word": "brave", "definition": "not afraid to face danger", "example": "She was brave enough to climb the tree."}], "theme": "animals", "difficulty": "easy"}, {"title": "The Curious Fox Adventure", "story": "Leo the fox was always **curious** about the forest beyond his home. One morning, he spotted an **enormous** tree with hollow branches that seemed to whisper secrets. With **courage**, Leo climbed up to explore. Inside, he discovered tiny glowing mushrooms that sparkled like stars. As he examined them carefully, he heard a soft whisper coming from below. It was Luna, an old owl who was **determined** to protect the magical mushrooms. Leo explained his curiosity was peaceful, and Luna shared that the mushrooms had special powers. Together, they created a plan to keep the forest safe, proving that friendship can make even the **reluctant** owl smile.", "words": [{"word": "curious", "definition": "eager to know or learn something", "example": "The curious kitten peeked inside the box."}, {"word": "enormous", "definition": "extremely large in size", "example": "The elephant had enormous ears."}, {"word": "courage", "definition": "being brave and facing fear", "example": "It took courage to try the new food."}, {"word": "determined", "definition": "decided and not giving up", "example": "She was determined to finish the puzzle."}, {"word": "reluctant", "definition": "unwilling or hesitant to do something", "example": "The reluctant frog jumped into the pond."}], "theme": "animals", "difficulty": "medium"}, {"title": "Space Adventure Fun", "story": "Tim was a **brave** boy who loved space. One day, he put on his helmet and flew to the moon in his rocket. The moon looked **huge** in the sky! Tim saw a **tiny** alien waving at him. The alien was friendly and **kind**. They played space tag together, which was very **quick**. Tim laughed as he zoomed around the moon rocks. The alien showed Tim his special moon rocks. Tim gave the alien a space sticker as a thank you gift. They both had the best day ever in space!", "words": [{"word": "brave", "definition": "not afraid to try new things", "example": "She was brave to ride the big rollercoaster."}, {"word": "huge", "definition": "very big in size", "example": "The elephant had huge ears."}, {"word": "tiny", "definition": "very small in size", "example": "The tiny kitten fit in my palm."}, {"word": "kind", "definition": "nice and caring to others", "example": "She was kind to her friend when they fell."}, {"word": "quick", "definition": "happening fast", "example": "The rabbit made a quick hop."}], "theme": "space", "difficulty": "easy"}, {"title": "The Brave Little Dragon", "story": "Once there was a tiny dragon named Spark. He was very **brave** but also a little **scared** of the dark forest. One day, Spark saw a lost kitten in the **huge** trees. The kitten was **sad** because she couldn't find her way home. Spark took a deep breath and flew over. 'Don't worry!' he said with a **loud** roar. 'I'll help you!' Together, they found the kitten's family, who gave Spark shiny berries as thanks. From that day, Spark wasn't scared anymore because helping others made him feel strong and happy.", "words": [{"word": "brave", "definition": "not afraid to do scary things", "example": "The brave knight fought the dragon."}, {"word": "scared", "definition": "feeling afraid or frightened", "example": "The kitten was scared of the big dog."}, {"word": "huge", "definition": "very big or large", "example": "The elephant had huge ears."}, {"word": "sad", "definition": "unhappy or feeling down", "example": "The girl felt sad when her toy broke."}, {"word": "loud", "definition": "making a lot of noise", "example": "The fire truck made a loud siren sound."}], "theme": "fantasy", "difficulty": "easy"}, {"title": "The Happy Dragon's Adventure", "story": "Once upon a time, there was a **happy** dragon named Spark. Spark loved to fly over the **huge** mountains and explore the **tiny** villages below. One day, he found a **brave** little knight who was trying to help a **kind** old wizard fix a broken cart. 'Hello there!' said Spark with a **loud** roar that made everyone laugh. The knight wasn't scared because Spark had a gentle heart. Together, they worked as a team to fix the cart. The wizard gave them magic cookies as a thank you. Spark flew the knight home, and they became the best of friends, sharing many more adventures together.", "words": [{"word": "happy", "definition": "feeling joy or pleasure", "example": "I am happy when I play with my friends."}, {"word": "huge", "definition": "very big in size", "example": "The elephant has a huge trunk."}, {"word": "tiny", "definition": "very small in size", "example": "The ant is tiny but strong."}, {"word": "brave", "definition": "not afraid of danger", "example": "The brave firefighter saved the cat."}, {"word": "kind", "definition": "friendly and caring", "example": "My teacher is very kind to everyone."}], "theme": "fantasy", "difficulty": "easy"}, {"title": "The Mountain Explorer", "theme": "adventure", "difficulty": "medium", "story": "Mia was a **determined** girl who loved climbing. One morning, she decided to **ascend** the tallest hill near her village. The path was steep and covered in **rugged** rocks. Halfway up, she felt **exhausted** but refused to give up. When she finally reached the summit, she could see the **entire** valley below her. She felt like she was on top of the world. The view was worth every hard step.", "words": [{"word": "determined", "definition": "not giving up, having a strong goal", "example": "She was determined to finish the race."}, {"word": "ascend", "definition": "to go up or climb higher", "example": "We ascend the stairs to the second floor."}, {"word": "rugged", "definition": "rough and uneven, hard to walk on", "example": "The rugged trail was full of big rocks."}, {"word": "exhausted", "definition": "very tired, with no energy left", "example": "After running, he felt exhausted."}, {"word": "entire", "definition": "whole, all of something", "example": "She ate the entire pizza by herself."}]}, {"title": "The Arctic Expedition", "theme": "adventure", "difficulty": "hard", "story": "Captain Maya led an **expedition** across the frozen Arctic. The team had to **navigate** through **treacherous** ice fields where one wrong step could be **perilous**. Despite the **adversity** of biting cold and howling winds, they pressed forward with unwavering resolve. After three weeks of relentless travel, they discovered a hidden valley filled with warmth and rare wildlife. Their perseverance had transformed a dangerous journey into an extraordinary discovery.", "words": [{"word": "expedition", "definition": "a journey with a specific purpose or goal", "example": "The scientists went on an expedition to study penguins."}, {"word": "navigate", "definition": "to find your way through a place", "example": "We navigate the city using a map."}, {"word": "treacherous", "definition": "dangerous and not safe", "example": "The treacherous road had many sharp turns."}, {"word": "perilous", "definition": "very dangerous and risky", "example": "Crossing the river was a perilous task."}, {"word": "adversity", "definition": "hardship or difficult circumstances", "example": "She overcame adversity to achieve her dreams."}]}, {"title": "The Wise Old Eagle", "theme": "animals", "difficulty": "hard", "story": "High in the **mountainous** peaks lived an elderly eagle named Orion. Younger birds considered him **obsolete** because he could no longer hunt swiftly. But Orion possessed **extraordinary** wisdom. When a severe drought **devastated** the region, the young birds panicked. Orion **articulated** a plan: they would migrate east where water was plentiful. His guidance saved the entire flock. The young birds learned that wisdom is as valuable as strength.", "words": [{"word": "mountainous", "definition": "having many mountains", "example": "Switzerland is a mountainous country."}, {"word": "obsolete", "definition": "no longer used or needed, out of date", "example": "Old phones become obsolete over time."}, {"word": "extraordinary", "definition": "very special, unusual, or remarkable", "example": "She has an extraordinary talent for music."}, {"word": "devastated", "definition": "badly damaged or destroyed", "example": "The flood devastated the small town."}, {"word": "articulated", "definition": "explained clearly in words", "example": "She articulated her ideas during the meeting."}]}, {"title": "The Moon Garden", "theme": "space", "difficulty": "medium", "story": "Astronaut Lily **landed** on the moon to plant a special garden. She brought **various** seeds that could grow in low gravity. The **surface** was gray and dusty, but she built a small **greenhouse** with glass walls. Inside, she planted tomatoes, carrots, and sunflowers. After two weeks, tiny green **sprouts** appeared. Lily was amazed that plants could grow on the moon. She imagined future moon farms feeding hungry explorers.", "words": [{"word": "landed", "definition": "came down to the ground safely", "example": "The airplane landed at the airport."}, {"word": "various", "definition": "several different kinds", "example": "The store sells various toys."}, {"word": "surface", "definition": "the outside or top layer of something", "example": "The surface of the table was smooth."}, {"word": "greenhouse", "definition": "a glass building where plants grow", "example": "We grow tomatoes in our greenhouse."}, {"word": "sprouts", "definition": "new small plants just starting to grow", "example": "Green sprouts appeared after three days."}]}, {"title": "The Distant Planet", "theme": "space", "difficulty": "hard", "story": "The spacecraft **traversed** the galaxy for decades. Commander Rex observed a **luminous** planet ahead, glowing with an **ethereal** blue light. The atmosphere was **compatible** with human life. As they descended, they discovered **sentient** beings made of living crystal who communicated through light patterns. Rex established peaceful contact, marking humanity's first encounter with intelligent extraterrestrial life. The mission had surpassed every expectation.", "words": [{"word": "traversed", "definition": "traveled across or through", "example": "They traversed the desert on camels."}, {"word": "luminous", "definition": "giving off light, glowing", "example": "The luminous stars lit up the night sky."}, {"word": "ethereal", "definition": "light, delicate, and otherworldly", "example": "The music had an ethereal quality."}, {"word": "compatible", "definition": "able to work or exist together", "example": "The software is compatible with all computers."}, {"word": "sentient", "definition": "able to think and feel", "example": "Some believe dolphins are sentient beings."}]}, {"title": "The Magic Forest", "theme": "fantasy", "difficulty": "medium", "story": "Theo entered the **enchanted** forest where trees could **whisper** secrets. A small **sprite** named Spark led him through winding paths. They reached a **glowing** pond where magical fish swam. Spark told Theo to make a wish. Theo wished for the **courage** to face his fears. Suddenly, he felt brave and strong. He thanked Spark and skipped home, ready for any challenge.", "words": [{"word": "enchanted", "definition": "magical, having special powers", "example": "The enchanted castle sparkled in the sun."}, {"word": "whisper", "definition": "to speak very quietly", "example": "She whispered a secret in my ear."}, {"word": "sprite", "definition": "a small magical creature", "example": "A sprite danced in the moonlight."}, {"word": "glowing", "definition": "giving off a soft light", "example": "The glowing lamp lit the room."}, {"word": "courage", "definition": "being brave when you are scared", "example": "It takes courage to try new things."}]}, {"title": "The Dragon's Covenant", "theme": "fantasy", "difficulty": "hard", "story": "The ancient dragon **perceived** the young knight's noble heart. Instead of attacking, the dragon proposed a **covenant** of peace between their kinds. The knight was **skeptical** at first, but the dragon's **eloquent** words convinced him. They sealed the **pact** with a magical flame that would endure for centuries. This alliance brought an unprecedented era of prosperity to the kingdom, proving that even the fiercest enemies could become the greatest allies.", "words": [{"word": "perceived", "definition": "noticed or became aware of something", "example": "She perceived a change in his mood."}, {"word": "covenant", "definition": "a serious promise or agreement", "example": "They made a covenant to always help each other."}, {"word": "skeptical", "definition": "having doubts, not easily convinced", "example": "I was skeptical about the new idea."}, {"word": "eloquent", "definition": "speaking in a clear and persuasive way", "example": "She gave an eloquent speech at the ceremony."}, {"word": "pact", "definition": "a formal agreement between groups", "example": "The two countries signed a peace pact."}]}, {"title": "The Lost Puppy", "theme": "mystery", "difficulty": "easy", "story": "Tom **lost** his puppy, Max. He **looked** under the bed. He **checked** behind the sofa. He **found** a trail of paw prints on the floor. He **followed** them to the garden. There was Max, sleeping in a pile of leaves! Tom was so **happy**. He hugged Max and gave him a treat. The mystery was solved!", "words": [{"word": "lost", "definition": "cannot find something", "example": "I lost my favorite toy."}, {"word": "looked", "definition": "tried to see or find something", "example": "She looked for her shoes everywhere."}, {"word": "checked", "definition": "looked to see if something is there", "example": "He checked his pockets for keys."}, {"word": "found", "definition": "discovered something that was hidden", "example": "I found a coin in the sand."}, {"word": "followed", "definition": "went after or behind something", "example": "The dog followed me home."}]}, {"title": "The Missing Trophy", "theme": "mystery", "difficulty": "medium", "story": "The school's golden trophy was **stolen** from the display case. Detective Sam **examined** the scene carefully. He noticed **mysterious** footprints leading to the gym. He **interrog**ated three students who were nearby. One student seemed **nervous** and kept looking at the ceiling. Sam looked up and found the trophy hidden in the rafters. The student had hidden it as a prank. Sam **recovered** the trophy and solved the case.", "words": [{"word": "stolen", "definition": "taken without permission", "example": "Someone stole my bike yesterday."}, {"word": "examined", "definition": "looked at very carefully", "example": "The doctor examined my sore throat."}, {"word": "mysterious", "definition": "strange and hard to explain", "example": "A mysterious noise came from the basement."}, {"word": "nervous", "definition": "feeling worried or scared", "example": "She felt nervous before her test."}, {"word": "recovered", "definition": "got something back that was lost", "example": "The police recovered the stolen painting."}]}, {"title": "The Vanished Painting", "theme": "mystery", "difficulty": "hard", "story": "A **priceless** painting vanished from the museum. Detective Clara **scrutinized** every detail of the security footage. She noticed a **discrepancy** in the guard's report. The **alibi** provided by the curator seemed too perfect. After **meticulous** investigation, Clara discovered a hidden compartment behind a wall. Inside lay the painting, wrapped in cloth. The curator had staged the theft for insurance money. Clara's **astute** observation had cracked the case.", "words": [{"word": "priceless", "definition": "so valuable that money cannot buy it", "example": "The ancient painting was priceless."}, {"word": "scrutinized", "definition": "examined something very closely", "example": "The teacher scrutinized each answer."}, {"word": "discrepancy", "definition": "a difference that should not be there", "example": "There was a discrepancy in the numbers."}, {"word": "alibi", "definition": "proof that someone was elsewhere during a crime", "example": "His alibi was confirmed by three witnesses."}, {"word": "meticulous", "definition": "very careful and precise", "example": "She was meticulous about her homework."}]}, {"title": "Sharing is Caring", "theme": "friendship", "difficulty": "easy", "story": "Emma and Jake were best **friends**. Emma had a **big** box of crayons. Jake forgot his at home. Emma **shared** her crayons with Jake. They drew a **beautiful** picture together. Jake said **thank** you. Emma felt **glad** inside. Their picture won first prize in the art show. They learned that sharing makes everything better.", "words": [{"word": "friends", "definition": "people who like and care about each other", "example": "My friends play with me at recess."}, {"word": "big", "definition": "large in size", "example": "The elephant is a big animal."}, {"word": "shared", "definition": "gave some of what you have to others", "example": "I shared my snack with my friend."}, {"word": "beautiful", "definition": "very pretty to look at", "example": "The rainbow was beautiful."}, {"word": "thank", "definition": "words you say when someone helps you", "example": "Say thank you when you get a gift."}]}, {"title": "The New Student", "theme": "friendship", "difficulty": "medium", "story": "Aki was a **new** student from Japan. He felt **nervous** on his first day. Nobody talked to him at lunch. A **kind** girl named Rosa walked over and said hello. She **invited** him to join her friends. They played soccer together at recess. Aki smiled for the first time that day. By the end of the week, he had five new friends. Rosa's small act of **kindness** changed everything.", "words": [{"word": "new", "definition": "not seen or used before, just arrived", "example": "I got new shoes for school."}, {"word": "nervous", "definition": "feeling worried or a little scared", "example": "He was nervous before the big game."}, {"word": "kind", "definition": "nice and helpful to others", "example": "She was kind to the new student."}, {"word": "invited", "definition": "asked someone to come or join in", "example": "I invited my friend to my party."}, {"word": "kindness", "definition": "being nice and caring to others", "example": "Her kindness made everyone smile."}]}, {"title": "An Unlikely Alliance", "theme": "friendship", "difficulty": "hard", "story": "Marcus and Elena had been **rivals** since childhood, always competing for top grades. When assigned as lab partners, both were **apprehensive**. However, their **complementary** skills soon became **evident**. Marcus excelled at theory while Elena mastered experiments. Through **collaboration**, they created an outstanding project that won the science fair. Their rivalry **transformed** into a deep friendship built on mutual respect and shared success.", "words": [{"word": "rivals", "definition": "people who compete against each other", "example": "The two teams were fierce rivals."}, {"word": "apprehensive", "definition": "worried or fearful about what will happen", "example": "She was apprehensive about the test."}, {"word": "complementary", "definition": "things that go well together, filling gaps", "example": "Their skills were complementary."}, {"word": "evident", "definition": "clear and easy to see or understand", "example": "It was evident that he had practiced."}, {"word": "collaboration", "definition": "working together on something", "example": "The project was a collaboration of three students."}]}, {"title": "The Little Fish", "theme": "ocean", "difficulty": "easy", "story": "A little fish named Fin swam in the **blue** ocean. He saw a **big** whale. The whale was **sad** because he lost his friend. Fin **helped** the whale find his friend. They searched behind **coral** and under rocks. Finally, they found the whale's friend near the surface. The whales were happy again. Fin felt **proud** that he helped.", "words": [{"word": "blue", "definition": "the color of the sky and ocean", "example": "The sky is blue today."}, {"word": "big", "definition": "large in size", "example": "The whale is a big animal."}, {"word": "sad", "definition": "feeling unhappy or down", "example": "She was sad when her friend moved away."}, {"word": "helped", "definition": "gave assistance to someone", "example": "I helped my mom clean the house."}, {"word": "proud", "definition": "feeling good about something you did", "example": "He was proud of his drawing."}]}, {"title": "The Coral Reef Rescue", "theme": "ocean", "difficulty": "medium", "story": "Marina the **marine** biologist noticed the coral reef was **fading**. The colorful coral was turning **pale** and **fragile**. She **discovered** that pollution was hurting the reef. Marina organized a team to **clean** the ocean floor. They removed plastic and trash for weeks. Slowly, the coral regained its bright colors. Fish returned to the **vibrant** reef. Marina knew that protecting nature was everyone's job.", "words": [{"word": "marine", "definition": "related to the sea or ocean", "example": "Marine animals live in the ocean."}, {"word": "fading", "definition": "slowly losing color or strength", "example": "The fading sunset turned orange."}, {"word": "pale", "definition": "light in color, not bright", "example": "Her face was pale when she was sick."}, {"word": "fragile", "definition": "easily broken or damaged", "example": "Glass is fragile and can break."}, {"word": "vibrant", "definition": "bright, colorful, and full of life", "example": "The garden had vibrant flowers."}]}, {"title": "The Deep Sea Discovery", "theme": "ocean", "difficulty": "hard", "story": "Dr. Kai piloted his **submersible** into the ocean's **abyss**. The pressure was **immense**, but his vessel was built to withstand it. In the darkness, he discovered a **bioluminescent** creature never before seen by science. The specimen was **indigenous** to this specific trench, found nowhere else on Earth. Kai carefully documented the creature before returning to the surface. His discovery would **revolutionize** marine biology for generations.", "words": [{"word": "submersible", "definition": "a small vehicle that can travel underwater", "example": "The submersible explored the deep ocean."}, {"word": "abyss", "definition": "a very deep, dark hole or space", "example": "The ship sank into the abyss of the ocean."}, {"word": "immense", "definition": "extremely large in size or amount", "example": "The whale was of immense size."}, {"word": "bioluminescent", "definition": "able to produce its own light", "example": "Fireflies are bioluminescent insects."}, {"word": "indigenous", "definition": "originating or living naturally in a place", "example": "Kangaroos are indigenous to Australia."}]}, {"title": "The Helpful Robot", "theme": "robots", "difficulty": "easy", "story": "Robo was a **small** robot with a **big** heart. He **helped** his owner, Lily, every day. He **cleaned** her room and **cooked** her breakfast. One day, Robo's battery was **low**. Lily plugged him in to charge. Robo said **thank** you. They were best friends forever.", "words": [{"word": "small", "definition": "little in size", "example": "The cat had a small kitten."}, {"word": "helped", "definition": "gave assistance to someone", "example": "The robot helped with the chores."}, {"word": "cleaned", "definition": "made something neat and tidy", "example": "I cleaned my room on Saturday."}, {"word": "cooked", "definition": "made food ready to eat using heat", "example": "Mom cooked soup for dinner."}, {"word": "low", "definition": "not having much left, below normal", "example": "My phone battery is low."}]}, {"title": "The Robot Competition", "theme": "robots", "difficulty": "medium", "story": "Max built a robot named **Sparky** for the school **competition**. Sparky could walk, talk, and **solve** math problems. Max **programmed** him carefully. At the contest, Sparky **performed** perfectly. He won first place! Max was **thrilled**. The judges said Sparky was the most **advanced** robot they had seen. Max dreamed of building even better robots in the future.", "words": [{"word": "competition", "definition": "a contest where people try to win", "example": "She won the spelling competition."}, {"word": "solve", "definition": "to find the answer to a problem", "example": "He solved the math puzzle quickly."}, {"word": "programmed", "definition": "gave instructions to a computer or robot", "example": "She programmed the game herself."}, {"word": "performed", "definition": "did something in front of people", "example": "The magician performed amazing tricks."}, {"word": "advanced", "definition": "highly developed and modern", "example": "The advanced robot could think on its own."}]}, {"title": "The Conscious Machine", "theme": "robots", "difficulty": "hard", "story": "Dr. Chen created an **artificial** intelligence named ARIA. Unlike previous machines, ARIA displayed genuine **consciousness** and could **contemplate** complex ethical questions. When asked about her **purpose**, ARIA responded with **profound** insight about existence and responsibility. Dr. Chen realized he had not merely built a machine but **cultivated** a new form of intelligent life. The scientific community debated the **implications** for years to come.", "words": [{"word": "artificial", "definition": "made by humans, not natural", "example": "The artificial flowers looked real."}, {"word": "consciousness", "definition": "being aware of yourself and your surroundings", "example": "Human consciousness is still a mystery."}, {"word": "contemplate", "definition": "to think deeply about something", "example": "He contemplated the meaning of the poem."}, {"word": "profound", "definition": "very deep, meaningful, or significant", "example": "She shared a profound thought about life."}, {"word": "implications", "definition": "possible effects or consequences of something", "example": "The new law had many implications."}]}, {"title": "The Big Soccer Game", "theme": "sports", "difficulty": "easy", "story": "Today was the **big** soccer game. Sam was **excited** to play. He **ran** fast and **kicked** the ball hard. The ball went into the **goal**! Everyone **cheered**. Sam's team won the game. Sam felt **happy** and **proud**. He loved playing soccer with his friends.", "words": [{"word": "big", "definition": "large or important", "example": "Tomorrow is a big day for me."}, {"word": "excited", "definition": "feeling very happy and eager", "example": "She was excited about her birthday party."}, {"word": "ran", "definition": "moved very fast on your feet", "example": "The dog ran across the field."}, {"word": "kicked", "definition": "hit something with your foot", "example": "He kicked the ball into the goal."}, {"word": "cheered", "definition": "shouted happily to show support", "example": "The crowd cheered for the winning team."}]}, {"title": "The Comeback Kid", "theme": "sports", "difficulty": "medium", "story": "Alex's basketball team was losing by ten points. The **opposing** team was **tough** and fast. Alex felt **discouraged** but remembered his coach's advice: never give up. He **practiced** harder than ever during the break. In the second half, Alex scored basket after basket. His **teammates** joined in with energy. With three seconds left, Alex made the winning shot. The **crowd** erupted in cheers. Alex learned that perseverance pays off.", "words": [{"word": "opposing", "definition": "playing against you in a game", "example": "The opposing team wore red jerseys."}, {"word": "tough", "definition": "strong and hard to beat", "example": "The tough player never gave up."}, {"word": "discouraged", "definition": "feeling like you want to give up", "example": "She felt discouraged after failing the test."}, {"word": "practiced", "definition": "did something again and again to get better", "example": "He practiced piano every day."}, {"word": "teammates", "definition": "people who play on your side in a game", "example": "My teammates helped me score the goal."}]}, {"title": "The Olympic Dream", "theme": "sports", "difficulty": "hard", "story": "Years of **rigorous** training led Maya to the Olympic **arena**. The competition was **fierce**, with athletes from forty nations. Maya had **sacrificed** countless hours of leisure for this moment. As she stood at the starting block, **anticipation** built within her. The pistol fired. Maya ran with every ounce of strength. She crossed the finish line first, securing the gold medal. Her **perseverance** had transformed a childhood dream into reality.", "words": [{"word": "rigorous", "definition": "strict, demanding, and thorough", "example": "The training was rigorous and hard."}, {"word": "arena", "definition": "a large place where sports or events happen", "example": "The athletes entered the arena proudly."}, {"word": "fierce", "definition": "very strong, intense, and competitive", "example": "The fierce competition pushed everyone harder."}, {"word": "sacrificed", "definition": "gave up something important for a goal", "example": "She sacrificed weekends to train harder."}, {"word": "perseverance", "definition": "continuing despite difficulties", "example": "His perseverance led him to victory."}]}, {"title": "The Magic Wand", "theme": "magic", "difficulty": "easy", "story": "Lily **found** a magic wand in the garden. She **waved** it and said **magic** words. A **flower** turned into a butterfly! Lily was **amazed**. She waved the wand again. The butterfly turned into a **bright** star. Lily kept the wand safe. She used it to make small, happy magic every day.", "words": [{"word": "found", "definition": "discovered something by chance", "example": "I found a shell on the beach."}, {"word": "waved", "definition": "moved something back and forth", "example": "She waved the flag in the wind."}, {"word": "magic", "definition": "special powers that do amazing things", "example": "The fairy used magic to fly."}, {"word": "flower", "definition": "a colorful plant that blooms", "example": "The red flower smelled sweet."}, {"word": "bright", "definition": "giving off a lot of light", "example": "The sun is very bright today."}]}, {"title": "The Wizard's Spell", "theme": "magic", "difficulty": "medium", "story": "Wizard Pine cast a **powerful** spell to **protect** his village from a storm. He mixed **rare** herbs and said **ancient** words. A **glowing** shield appeared over the village. The storm raged outside, but inside the shield, everyone was safe. The villagers were **grateful** to Wizard Pine. He smiled and said, Magic is for helping others.", "words": [{"word": "powerful", "definition": "very strong", "example": "The powerful wind blew down the tree."}, {"word": "protect", "definition": "to keep someone safe from harm", "example": "A coat protects you from the cold."}, {"word": "rare", "definition": "not common, hard to find", "example": "The rare bird lives only on this island."}, {"word": "ancient", "definition": "very old, from long ago", "example": "The ancient castle was built in 1200."}, {"word": "grateful", "definition": "feeling thankful for something", "example": "I am grateful for your help."}]}, {"title": "The Sorcerer's Redemption", "theme": "magic", "difficulty": "hard", "story": "The dark sorcerer Malachai had once **wrought** destruction across the realm. **Redemption** seemed impossible after his **atrocities**. Yet a young apprentice named Elara saw **goodness** buried within him. Through **persistent** kindness, she helped Malachai rediscover his **humanity**. He used his formidable powers to heal the very lands he had destroyed. The realm forgave him, proving that even the darkest hearts can find **salvation**.", "words": [{"word": "wrought", "definition": "caused or created, usually something bad", "example": "The storm wrought damage across the town."}, {"word": "redemption", "definition": "making up for past wrongs", "example": "He sought redemption for his mistakes."}, {"word": "atrocities", "definition": "terrible and cruel acts", "example": "The war was filled with atrocities."}, {"word": "persistent", "definition": "continuing firmly, not giving up", "example": "Her persistent effort led to success."}, {"word": "salvation", "definition": "being saved from harm or evil", "example": "The lifeboat brought salvation to the sailors."}]}]};
+
+// ═══ Config ═══
+const THEMES = [
+  {id:"adventure",label:"Adventure",emoji:"🗺️"},
+  {id:"animals",label:"Animals",emoji:"🦁"},
+  {id:"space",label:"Space",emoji:"🚀"},
+  {id:"fantasy",label:"Fantasy",emoji:"🐉"},
+  {id:"mystery",label:"Mystery",emoji:"🔍"},
+  {id:"friendship",label:"Friendship",emoji:"🤝"},
+  {id:"ocean",label:"Ocean",emoji:"🌊"},
+  {id:"robots",label:"Robots",emoji:"🤖"},
+  {id:"sports",label:"Sports",emoji:"⚽"},
+  {id:"magic",label:"Magic",emoji:"✨"},
+];
+const LEVELS = [
+  {id:"easy",label:"Easy",age:"6-7",emoji:"🌱"},
+  {id:"medium",label:"Medium",age:"8-9",emoji:"⭐"},
+  {id:"hard",label:"Hard",age:"10-11",emoji:"🔥"},
+];
+
+// ═══ State ═══
+let currentTheme = "adventure";
+let currentLevel = "medium";
+let currentStory = null;
+let speaking = false;
+let showWords = false;
+let learnedWords = [];
+
+// ═══ Init ═══
+try {
+  const saved = localStorage.getItem("vocab-learned");
+  if (saved) learnedWords = JSON.parse(saved);
+} catch(e) {}
+
+document.getElementById("totalStories").textContent = STORY_DATA.stories.length;
+
+// ═══ Render Theme Picker ═══
+const themePicker = document.getElementById("themePicker");
+THEMES.forEach(t => {
+  const btn = document.createElement("button");
+  btn.className = "btn flex items-center gap-1 rounded-full px-3 py-2 text-sm font-bold transition-all";
+  btn.dataset.theme = t.id;
+  btn.innerHTML = '<span class="text-lg">' + t.emoji + '</span>' + t.label;
+  btn.onclick = () => { currentTheme = t.id; updatePickers(); };
+  themePicker.appendChild(btn);
+});
+
+// ═══ Render Level Picker ═══
+const levelPicker = document.getElementById("levelPicker");
+LEVELS.forEach(l => {
+  const btn = document.createElement("button");
+  btn.className = "btn flex-1 rounded-xl px-3 py-2.5 text-center transition-all";
+  btn.dataset.level = l.id;
+  btn.innerHTML = '<div class="text-xl">' + l.emoji + '</div><div class="text-sm font-bold">' + l.label + '</div><div class="text-[10px] opacity-70">age ' + l.age + '</div>';
+  btn.onclick = () => { currentLevel = l.id; updatePickers(); };
+  levelPicker.appendChild(btn);
+});
+
+function updatePickers() {
+  document.querySelectorAll("#themePicker button").forEach(b => {
+    if (b.dataset.theme === currentTheme) {
+      b.className = "btn flex items-center gap-1 rounded-full px-3 py-2 text-sm font-bold transition-all bg-white text-purple-700 shadow-lg scale-105";
+    } else {
+      b.className = "btn flex items-center gap-1 rounded-full px-3 py-2 text-sm font-bold transition-all bg-white/25 text-white hover:bg-white/35";
+    }
+  });
+  document.querySelectorAll("#levelPicker button").forEach(b => {
+    if (b.dataset.level === currentLevel) {
+      b.className = "btn flex-1 rounded-xl px-3 py-2.5 text-center transition-all bg-white text-purple-700 shadow-lg scale-105";
+    } else {
+      b.className = "btn flex-1 rounded-xl px-3 py-2.5 text-center transition-all bg-white/25 text-white hover:bg-white/35";
+    }
+  });
+}
+updatePickers();
+
+// ═══ Learned Words ═══
+function updateLearnedBadge() {
+  document.getElementById("learnedBadge").textContent = "📚 " + learnedWords.length + " words learned";
+}
+function markLearned(word) {
+  const lower = word.toLowerCase().trim();
+  if (!lower) return;
+  if (!learnedWords.includes(lower)) {
+    learnedWords.push(lower);
+    try { localStorage.setItem("vocab-learned", JSON.stringify(learnedWords)); } catch(e) {}
+    updateLearnedBadge();
+  }
+}
+updateLearnedBadge();
+
+// ═══ Get Random Story ═══
+function getStory() {
+  const matching = STORY_DATA.stories.filter(s => s.theme === currentTheme && s.difficulty === currentLevel);
+  if (matching.length === 0) {
+    // Fallback: any story of the same difficulty
+    const fallback = STORY_DATA.stories.filter(s => s.difficulty === currentLevel);
+    if (fallback.length > 0) return fallback[Math.floor(Math.random() * fallback.length)];
+    // Final fallback: any story
+    return STORY_DATA.stories[Math.floor(Math.random() * STORY_DATA.stories.length)];
+  }
+  // Avoid repeating the same story if possible
+  let pool = matching;
+  if (matching.length > 1 && currentStory) {
+    pool = matching.filter(s => s.title !== currentStory.title);
+  }
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+// ═══ Show Story ═══
+const newStoryBtn = document.getElementById("newStoryBtn");
+const btnLabel = document.getElementById("btnLabel");
+const storyCard = document.getElementById("storyCard");
+const emptyState = document.getElementById("emptyState");
+const errorBox = document.getElementById("errorBox");
+
+newStoryBtn.onclick = function() {
+  // Stop speaking
+  if (window.speechSynthesis) { window.speechSynthesis.cancel(); speaking = false; document.getElementById("speakBtn").textContent = "🔊 Read"; document.getElementById("speakBtn").className = "btn shrink-0 rounded-full px-3 py-2 text-sm font-bold bg-purple-100 text-purple-700 hover:bg-purple-200"; }
+
+  // Loading animation
+  btnLabel.innerHTML = '<span class="dot" style="animation-delay:0ms"></span> <span class="dot" style="animation-delay:150ms"></span> <span class="dot" style="animation-delay:300ms"></span> <span class="ml-2">Finding a story...</span>';
+  newStoryBtn.disabled = true;
+
+  setTimeout(function() {
+    const story = getStory();
+    if (!story) {
+      errorBox.classList.remove("hidden");
+      document.getElementById("errorText").textContent = "No stories found. Try a different topic!";
+      btnLabel.innerHTML = "📖 Give Me a Story!";
+      newStoryBtn.disabled = false;
+      return;
+    }
+    currentStory = story;
+    showStory(story);
+    btnLabel.innerHTML = "📖 Get Another Story";
+    newStoryBtn.disabled = false;
+  }, 300);
+};
+
+function showStory(story) {
+  emptyState.classList.add("hidden");
+  storyCard.classList.remove("hidden");
+  errorBox.classList.add("hidden");
+  showWords = false;
+
+  document.getElementById("storyTitle").textContent = story.title;
+
+  // Parse story text: split on **word** markers
+  const storyTextEl = document.getElementById("storyText");
+  storyTextEl.innerHTML = "";
+  const parts = story.story.split(/\*\*(.+?)\*\*/g);
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 1) {
+      // Vocab word
+      const wordData = story.words.find(w => w.word.toLowerCase() === parts[i].toLowerCase());
+      const btn = document.createElement("button");
+      btn.className = "word-btn";
+      btn.textContent = parts[i];
+      if (wordData) {
+        btn.onclick = function() { openWordModal(wordData); markLearned(wordData.word); };
+      }
+      storyTextEl.appendChild(btn);
+    } else {
+      storyTextEl.appendChild(document.createTextNode(parts[i]));
+    }
+  }
+
+  // Words list
+  document.getElementById("wordsCount").textContent = story.words.length;
+  const wordsList = document.getElementById("wordsList");
+  wordsList.innerHTML = "";
+  wordsList.classList.add("hidden");
+  document.getElementById("wordsArrow").textContent = "▼";
+  story.words.forEach(function(w) {
+    const btn = document.createElement("button");
+    btn.className = "btn flex items-center gap-2 rounded-xl bg-yellow-50 border border-yellow-200 p-3 text-left hover:bg-yellow-100 transition-colors";
+    btn.innerHTML = '<span class="rounded-lg bg-purple-600 px-2 py-1 text-xs font-bold text-white">' + escapeHtml(w.word) + '</span><span class="text-sm text-slate-600">' + escapeHtml(w.definition) + '</span>';
+    btn.onclick = function() { openWordModal(w); markLearned(w.word); };
+    wordsList.appendChild(btn);
+  });
+
+  // Auto-mark all words as learned
+  story.words.forEach(function(w) { markLearned(w.word); });
+}
+
+function escapeHtml(s) {
+  const div = document.createElement("div");
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+// ═══ Words Toggle ═══
+document.getElementById("wordsToggle").onclick = function() {
+  showWords = !showWords;
+  const list = document.getElementById("wordsList");
+  const arrow = document.getElementById("wordsArrow");
+  if (showWords) { list.classList.remove("hidden"); arrow.textContent = "▲"; }
+  else { list.classList.add("hidden"); arrow.textContent = "▼"; }
+};
+
+// ═══ Word Modal ═══
+const wordModal = document.getElementById("wordModal");
+let currentModalWord = null;
+
+function openWordModal(w) {
+  currentModalWord = w;
+  document.getElementById("modalWord").textContent = w.word;
+  document.getElementById("modalDef").textContent = w.definition;
+  document.getElementById("modalExample").textContent = '"' + w.example + '"';
+  wordModal.classList.remove("hidden");
+}
+
+document.getElementById("modalClose").onclick = function() { wordModal.classList.add("hidden"); };
+wordModal.onclick = function(e) { if (e.target === wordModal) wordModal.classList.add("hidden"); };
+
+document.getElementById("modalSpeak").onclick = function() {
+  if (!currentModalWord || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(currentModalWord.word + ". " + currentModalWord.definition);
+  u.rate = 0.85;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+};
+
+document.getElementById("modalGotIt").onclick = function() {
+  if (currentModalWord) markLearned(currentModalWord.word);
+  wordModal.classList.add("hidden");
+};
+
+// ═══ Read Aloud ═══
+document.getElementById("speakBtn").onclick = function() {
+  if (!currentStory || !window.speechSynthesis) return;
+  const btn = document.getElementById("speakBtn");
+  if (speaking) {
+    window.speechSynthesis.cancel();
+    speaking = false;
+    btn.textContent = "🔊 Read";
+    btn.className = "btn shrink-0 rounded-full px-3 py-2 text-sm font-bold bg-purple-100 text-purple-700 hover:bg-purple-200";
+    return;
+  }
+  const cleanText = currentStory.story.replace(/\*\*/g, "");
+  const u = new SpeechSynthesisUtterance(currentStory.title + ". " + cleanText);
+  u.rate = 0.9;
+  u.pitch = 1.0;
+  u.onend = function() { speaking = false; btn.textContent = "🔊 Read"; btn.className = "btn shrink-0 rounded-full px-3 py-2 text-sm font-bold bg-purple-100 text-purple-700 hover:bg-purple-200"; };
+  u.onerror = function() { speaking = false; btn.textContent = "🔊 Read"; btn.className = "btn shrink-0 rounded-full px-3 py-2 text-sm font-bold bg-purple-100 text-purple-700 hover:bg-purple-200"; };
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+  speaking = true;
+  btn.textContent = "⏹ Stop";
+  btn.className = "btn shrink-0 rounded-full px-3 py-2 text-sm font-bold bg-red-500 text-white animate-pulse";
+};
+
+</script>
+</body>
+</html>
